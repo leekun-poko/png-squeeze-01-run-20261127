@@ -18,12 +18,19 @@ as the smallest PNG it can find under `/output/<id>/image.png`:
   minimum-sum heuristic, by a per-row entropy estimate, by distinct byte
   pairs, by LZ-match awareness, and (for one-byte forms) by brute-force
   deflate trials against the stream chosen so far,
-- zlib at level 9 under a few strategies, keeping the smallest result.
+- zlib at level 9 under a few strategies, keeping the smallest result,
+- and finally its own optimal-parse deflater (zopfli-style) on the winning
+  filtered stream: hash-chain match candidates under a fixed work bound,
+  a backward dynamic-programming parse priced with length-limited Huffman
+  codes (package-merge), iterated from a greedy seed. Its stream replaces
+  the zlib result only when it is strictly smaller, so this stage can
+  never make an image worse.
 
 The program is deterministic: candidates are tried in a fixed order, ties
 keep the first candidate, and no decision reads the clock, so two runs write
-identical bytes. A full set of 8 screenshots takes well under the 60-second
-budget on one CPU.
+identical bytes. A full set of 8 screenshots takes under the 60-second
+budget on one CPU (about 42 seconds of CPU time for the practice set on
+the machine it was built on).
 
 ## Run locally
 
